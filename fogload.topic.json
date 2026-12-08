@@ -1,0 +1,13 @@
+{
+  "nn": "06",
+  "stem": "06-selfmod-freeze-or-follow",
+  "arms": [
+    "selfmod_freeze_first",
+    "selfmod_follow_live"
+  ],
+  "labels": {
+    "selfmod_freeze_first": "首触冻片",
+    "selfmod_follow_live": "跟直播补丁"
+  },
+  "fixture": "selfmod"
+}

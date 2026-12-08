@@ -1,0 +1,5 @@
+{
+  "payload_text": "FOGLOAD-ALPHA::harbor-clearance-protocol-v3",
+  "keypoints": ["harbor-clearance", "protocol-v3"],
+  "stages": ["enter_main", "xor_decode", "after_decode"]
+}
