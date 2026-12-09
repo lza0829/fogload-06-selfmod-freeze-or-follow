@@ -249,6 +249,64 @@ th {
   color: var(--danger);
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.badge.arm {
+  background: rgba(196, 255, 120, 0.18);
+  color: var(--lime);
+  border: 1px solid rgba(196, 255, 120, 0.45);
+}
+
+.badge.degraded {
+  background: rgba(255, 196, 110, 0.14);
+  color: #ffc46e;
+  border: 1px solid rgba(255, 196, 110, 0.4);
+}
+
+.arm-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arm-bar-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.arm-bar button.arm-active {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(196, 255, 120, 0.18);
+}
+
+.arm-err {
+  font-size: 0.8rem;
+}
+
+.debug-hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+  align-self: center;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+th,
+td {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 860px) {
   .lab {
     grid-template-columns: 1fr;

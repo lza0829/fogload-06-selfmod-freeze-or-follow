@@ -1,0 +1,52 @@
+{
+  "topic": "06-selfmod-freeze-or-follow",
+  "sample_id": "alpha",
+  "fixture": "selfmod",
+  "slot_symbol": "g_decode_slot",
+  "rewrite_symbol": "selfmod_apply_patch",
+  "layout": "fogload-slot-v1",
+  "codec": {
+    "rule": "slot_bytes[enc_off:enc_off+body_len] each byte XOR key",
+    "enc_off": 37,
+    "code_len": 37,
+    "key": 90,
+    "key_hex": "0x5a",
+    "slot_len": 80,
+    "body_len": 43
+  },
+  "patch_sequence": [
+    {
+      "seq": 1,
+      "breakpoint": "selfmod_apply_patch",
+      "va_field": "g_decode_slot",
+      "from_generation": 0,
+      "to_generation": 1,
+      "kind": "rewrite-slot-bytes",
+      "note": "同一虚拟地址上的指令片由 gen0 改写为 gen1；PATCH 只记事件。"
+    }
+  ],
+  "arms": {
+    "selfmod_freeze_first": {
+      "label": "首触冻片",
+      "generation": 0,
+      "role": "first_hit",
+      "payload_text": "FOGLOAD-ALPHA::harbor-clearance-protocol-v3",
+      "keypoints": [
+        "harbor-clearance",
+        "protocol-v3"
+      ],
+      "discipline": "第一次命中该地址时的指令片冻成唯一依据；之后补丁只记事件，不得改正文。"
+    },
+    "selfmod_follow_live": {
+      "label": "跟直播补丁",
+      "generation": 1,
+      "role": "latest",
+      "payload_text": "FOGLOAD-06::same-va-two-slices::follow-live",
+      "keypoints": [
+        "same-va-two-slices",
+        "follow-live"
+      ],
+      "discipline": "始终跟最新一次补丁后的直播片；旧片不得再进交付。"
+    }
+  }
+}

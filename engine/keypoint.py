@@ -36,5 +36,19 @@ def compare_keypoints(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
         table_data=table(["关键点", "结果"], rows or [["（无）", "-"]]),
     )
-    out.update({"ok": ok, "sample_id": sample_id, "missing": missing, "got": got})
+    out.update(
+        {
+            "ok": ok,
+            "sample_id": sample_id,
+            "missing": missing,
+            "got": got,
+            # 让策略 handler 能从本次动态迹的台账里按裁决臂选世代关键点
+            "dynamic": dyn,
+        }
+    )
+    # 与 recover 同口径：裸调用也要按当前裁决臂选择所属世代的关键点集合。
+    from engine.policy_runtime import apply_to_bundle, surface_ready
+
+    if surface_ready()[0]:
+        out = apply_to_bundle(out)
     return out

@@ -13,6 +13,7 @@ from typing import List
 from engine.catalog import binary_path, get_sample
 from engine.paths import RUNS_DIR
 from engine.present import lines_of, table, view
+from engine.selfmod_ledger import parse_trace_file
 
 
 def _try_gdb_summary(binary: Path, trace_file: Path) -> List[str]:
@@ -76,11 +77,15 @@ def run_dynamic(sample_id: str) -> dict:
                 keypoints.append(line[9:])
 
     gdb_lines = _try_gdb_summary(binary, trace_path)
+    # topic-06：SLICE/PATCH/GEN_BODY/GEN_KEY 台账（非自改样本为空台账）
+    ledger = parse_trace_file(trace_path)
     ok = proc.returncode == 0 and bool(payload)
 
     summary = (
         f"{meta['name']} 动态跑完，退出码 {proc.returncode}，耗时 {elapsed_ms} ms；"
         f"捕获阶段 {len(events)} 个；荷载{'已出现' if payload else '未出现'}"
+        + (f"；自改指令片 {len(ledger['generations'])} 代、补丁 {ledger['patch_count']} 次"
+           if ledger.get("selfmod") else "")
     )
     out = view(
         "动态调试迹",
@@ -103,6 +108,9 @@ def run_dynamic(sample_id: str) -> dict:
             "keypoints": keypoints,
             "events": events,
             "elapsed_ms": elapsed_ms,
+            "stdout": (proc.stdout or "").strip(),
+            "gdb_lines": gdb_lines,
+            "ledger": ledger,
         }
     )
     return out

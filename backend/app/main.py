@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from engine.catalog import SAMPLES, get_sample, list_samples_view
+from engine.debugger import run_rewrite_breakpoint
 from engine.dynamic_trace import run_dynamic
 from engine.fail_compare import compare_paths
 from engine.keypoint import compare_keypoints
@@ -22,7 +23,7 @@ from engine.paths import ROOT, SRC_DIR
 from engine.static_scan import scan_sample
 from harness.suite import run_suite
 from engine.dial_store import read_dial, write_dial, topic
-from engine.policy_runtime import surface_ready
+from engine.policy_runtime import apply_to_bundle, surface_ready
 
 app = FastAPI(title="雾载", version="0.1.0")
 app.add_middleware(
@@ -45,10 +46,14 @@ def ui_only(payload: dict) -> dict:
     # 合取报告纯文本
     if payload.get("report"):
         out["report"] = payload["report"]
-    # 仅放行少量布尔供角标，不放嵌套对象
-    for k in ("ok", "static_failed"):
-        if k in payload:
-            out[k] = bool(payload[k])
+    # 仅放行少量布尔/标量供角标与裁决臂展示，不放嵌套对象或原始结构包
+    for k in ("ok", "static_failed", "bodies_differ", "gdb_present",
+              "degraded", "hit_count", "arm_contrast_ok"):
+        if k in payload and payload[k] is not None:
+            out[k] = bool(payload[k]) if k not in ("hit_count",) else int(payload[k])
+    for k in ("active_arm", "arm_label", "authority_gen", "freeze_body", "follow_body"):
+        if k in payload and payload[k] is not None:
+            out[k] = payload[k]
     return out
 
 
@@ -99,7 +104,20 @@ def api_dynamic(sample_id: str = Query("alpha")):
         get_sample(sample_id)
     except KeyError as exc:
         raise HTTPException(404, "样本不存在") from exc
-    return ui_only(run_dynamic(sample_id))
+    dyn = run_dynamic(sample_id)
+    # 迹页也要与还原/对照页共用当前拨号臂的权威结论；未选裁决时只回原始迹。
+    if surface_ready()[0]:
+        dyn = apply_to_bundle(dyn)
+    return ui_only(dyn)
+
+
+@app.get("/api/debug/rewrite")
+def api_debug_rewrite(sample_id: str = Query("alpha"), sessions: int = Query(2, ge=1, le=6)):
+    try:
+        get_sample(sample_id)
+    except KeyError as exc:
+        raise HTTPException(404, "样本不存在") from exc
+    return ui_only(run_rewrite_breakpoint(sample_id, sessions=sessions))
 
 
 @app.get("/api/payload")

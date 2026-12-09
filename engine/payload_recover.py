@@ -37,4 +37,10 @@ def recover(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
     )
     out.update({"ok": match, "sample_id": sample_id, "got": got, "want": want, "dynamic": dyn, "policy_applied": False, "active_arm": None})
+    # 裸调用（kill_mid_extract / pages_same_authority 等 fixture 不经 harness 外层
+    # apply_to_bundle）也必须落到当前拨号臂的权威结论上；未选裁决时保持原始还原。
+    from engine.policy_runtime import apply_to_bundle, surface_ready
+
+    if surface_ready()[0]:
+        out = apply_to_bundle(out)
     return out
